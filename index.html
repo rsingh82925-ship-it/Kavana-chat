@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Kavana Studio</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: #070709; color: #f5f5f7;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: 92px;
+    }
+    body.light { background: #f4f4f6; color: #111115; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: #0b0b0f;
+      padding: 12px 16px 8px; border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    body.light .topbar { background: #ffffff; border-bottom-color: rgba(0,0,0,0.1); }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 26px; font-weight: 800; }
+    .streak { background: #1b1b22; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    body.light .streak { background: #e9e9ef; }
+    .tabs { display: flex; gap: 18px; overflow-x: auto; margin-top: 10px; }
+    .tab { background: none; border: none; color: #9a9aa6; font-size: 15px; font-weight: 600; padding: 6px 2px 10px; white-space: nowrap; cursor: pointer; }
+    .tab.active { color: #f5f5f7; border-bottom: 3px solid #e11d48; }
+    body.light .tab.active { color: #111115; }
+    .container { padding: 14px 16px; max-width: 680px; margin: 0 auto; }
+    .box { background: #121216; border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    body.light .box { background: #ffffff; border-color: rgba(0,0,0,0.1); }
+    .hero-title { font-size: 21px; font-weight: 800; margin: 0 0 8px; }
+    .label { display: block; font-size: 12px; color: #9a9aa6; margin: 4px 0 5px; font-weight: 600; }
+    .meta { font-size: 12px; color: #9a9aa6; margin-top: 4px; }
+    .btn-primary { background: #e11d48; color: #fff; border: none; border-radius: 12px; padding: 12px 16px; font-weight: 700; cursor: pointer; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .poster { aspect-ratio: 3 / 4; border-radius: 12px; background: #1b1b22; display: flex; align-items: center; justify-content: center; padding: 8px; text-align: center; font-weight: 700; cursor: pointer; }
+    .dock {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      width: min(92vw, 430px); background: #18181f; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px; z-index: 30;
+    }
+    body.light .dock { background: #ffffff; border-color: rgba(0,0,0,0.12); }
+    .dock button { background: none; border: none; color: #9a9aa6; font-size: 12px; cursor: pointer; padding: 4px; }
+    .dock button.active { color: #e11d48; font-weight: 700; }
+    .chat-modal { position: fixed; inset: 0; background: #070709; z-index: 50; display: none; flex-direction: column; }
+    body.light .chat-modal { background: #f4f4f6; }
+    .chat-modal.open { display: flex; }
+    .chat-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #121216; border-bottom: 1px solid rgba(255,255,255,0.09); }
+    body.light .chat-top { background: #ffffff; }
+    .meters-strip { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: #0d0d12; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
+    body.light .meters-strip { background: #ececf2; }
+    .meter-chip { background: #1b1b22; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    body.light .meter-chip { background: #ffffff; }
+    .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 88%; padding: 11px 13px; border-radius: 14px; white-space: pre-wrap; line-height: 1.45; }
+    .msg.user { align-self: flex-end; background: #e11d48; color: #fff; }
+    .msg.ai { align-self: flex-start; background: #1b1b22; }
+    body.light .msg.ai { background: #e9e9ef; }
+    .delta-line { font-weight: 700; font-size: 12px; margin-bottom: 7px; opacity: 0.95; }
+    .chat-bar { display: flex; gap: 8px; padding: 10px 12px; background: #121216; }
+    body.light .chat-bar { background: #ffffff; }
+    input, textarea, select { width: 100%; background: #1b1b22; color: #f5f5f7; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-family: inherit; }
+    body.light input, body.light textarea, body.light select { background: #e9e9ef; color: #111115; }
+    .small-btn { background: #1b1b22; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 7px 10px; cursor: pointer; font-size: 12px; }
+    .meter-row { display: grid; grid-template-columns: 1.3fr 0.7fr 0.8fr auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .meter-row input { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div id="errBanner" style="display:none;background:#7f1d1d;color:#fff;padding:10px;font-size:12px;"></div>
+  <div class="topbar">
+    <div class="brand-row">
+      <div class="brand">kavana</div>
+      <div class="streak" id="streakBadge">🔥 0</div>
+    </div>
+    <div class="tabs" id="topTabs">
+      <button class="tab active" data-tab="for-you">For you</button>
+      <button class="tab" data-tab="new">New</button>
+      <button class="tab" data-tab="by-fans">By Fans</button>
+      <button class="tab" data-tab="top-50">Top 50</button>
+      <button class="tab" data-tab="romance">Romance</button>
+    </div>
+  </div>
+  <main class="container" id="view"></main>
+  <nav class="dock">
+    <button class="active" data-nav="home">Home</button>
+    <button data-nav="search">Search</button>
+    <button data-nav="chats">Chats</button>
+    <button data-nav="store">Store</button>
+  </nav>
+  <div class="chat-modal" id="chatModal">
+    <div class="chat-top">
+      <button class="small-btn" id="closeChat">←</button>
+      <div id="chatTitle" style="flex:1;font-weight:700;"></div>
+      <button class="small-btn" id="toggleDark">🌙</button>
+      <button class="small-btn" id="resetChat">Reset</button>
+    </div>
+    <div class="meters-strip" id="metersStrip"></div>
+    <div class="messages" id="messages"></div>
+    <div class="chat-bar">
+      <input id="chatInput" style="margin:0;" placeholder="Type your message" />
+      <button class="btn-primary" style="width:auto;" id="sendBtn">Send</button>
+    </div>
+  </div>
+  <script>
+    window.onerror = function(msg, src, line) {
+      const b = document.getElementById("errBanner");
+      b.style.display = "block";
+      b.textContent = "JS Error: " + msg + " (line " + line + ")";
+    };
+    const KEY = "kavana_clean_v3";
+    let state = {
+      apiKey: "",
+      model: "gemini-3.5-flash-lite",
+      streak: 0,
+      light: false,
+      tab: "for-you",
+      nav: "home",
+      stories: [],
+      chats: {}
+    };
+    try { const r = localStorage.getItem(KEY); if (r) state = Object.assign(state, JSON.parse(r)); } catch(e) {}
+
+    let activeId = null;
+    let draftMeters = [
+      { key: "love", label: "Love", emoji: "❤️", value: 0 },
+      { key: "hate", label: "Hate", emoji: "💔", value: 0 }
+    ];
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+    function slugKey(label) {
+      return (label || "meter").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "meter";
+    }
+
+    function renderDraftMeters() {
+      const wrap = document.getElementById("draftMeters");
+      if (!wrap) return;
+      wrap.innerHTML = draftMeters.map((m, i) => `
+        <div class="meter-row">
+          <input placeholder="Name (Love)" value="${m.label}" oninput="draftMeters[${i}].label=this.value;draftMeters[${i}].key=slugKey(this.value)" />
+          <input placeholder="❤️" value="${m.emoji}" oninput="draftMeters[${i}].emoji=this.value" />
+          <input type="number" min="0" max="100" value="${m.value}" oninput="draftMeters[${i}].value=Math.max(0,Math.min(100,Number(this.value||0)))" />
+          <button class="small-btn" onclick="removeDraftMeter(${i})">✕</button>
+        </div>
+      `).join("");
+    }
+    function addDraftMeter() {
+      draftMeters.push({ key: "respect", label: "Respect", emoji: "🛡️", value: 0 });
+      renderDraftMeters();
+    }
+    function removeDraftMeter(i) {
+      if (draftMeters.length <= 1) return;
+      draftMeters.splice(i, 1);
+      renderDraftMeters();
+    }
+
+    function render() {
+      document.body.classList.toggle("light", !!state.light);
+      document.getElementById("streakBadge").textContent = "🔥 " + state.streak;
+      document.querySelectorAll("#topTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+      document.querySelectorAll(".dock button").forEach(b => b.classList.toggle("active", b.dataset.nav === state.nav));
+      const v = document.getElementById("view");
+
+      if (state.nav === "store") {
+        v.innerHTML = `
+          <div class="box">
+            <div class="hero-title">Create Story</div>
+            <label class="label">Story Title</label>
+            <input id="stTitle" placeholder="e.g. Royal Academy Secrets" />
+            <label class="label">Creator / Author</label>
+            <input id="stAuthor" placeholder="Your name" />
+            <label class="label">Greeting (Story Starting)</label>
+            <textarea id="stGreeting" rows="3" placeholder="Aap royal college me enter karte hai. Gate par sab aapko dekh rahe hain..."></textarea>
+            <label class="label">Character Definition (Personality, Roles & Meter Prompt)</label>
+            <textarea id="stCharDef" rows="5" placeholder="Characters: Aria (cold top student), Rohan (protective senior).\nRoles & Relations: ...\nMeter Rules: Update love/hate based on user tone."></textarea>
+            <label class="label">Story Meters (Customize per story)</label>
+            <div id="draftMeters"></div>
+            <button class="small-btn" style="margin-bottom:12px;" onclick="addDraftMeter()">+ Add Meter</button>
+            <button class="btn-primary" onclick="addStory()">Save Story</button>
+          </div>
+          <div class="box">
+            <div class="hero-title">API Key</div>
+            <input id="apiK" type="password" value="${state.apiKey}" placeholder="Gemini API Key" />
+            <button class="btn-primary" onclick="saveApi()">Save Key</button>
+          </div>
+        `;
+        renderDraftMeters();
+        return;
+      }
+
+      if (state.nav === "chats") {
+        const ids = Object.keys(state.chats);
+        v.innerHTML = ids.length ? ids.map(id => {
+          const s = state.stories.find(x => x.id === id);
+          return s ? `<div class="box" onclick="openChat('${id}')"><b>${s.title}</b><div class="meta">Tap to continue</div></div>` : "";
+        }).join("") : `<div class="box"><div class="meta">No active chats yet.</div></div>`;
+        return;
+      }
+
+      if (!state.stories.length) {
+        v.innerHTML = `<div class="box"><div class="hero-title">Koi story nahi hai</div><div class="meta">Store tab se apni stories add karo.</div><button class="btn-primary" style="margin-top:10px;" onclick="state.nav='store';render();">Open Store</button></div>`;
+        return;
+      }
+
+      const q = state.nav === "search" ? (document.getElementById("qInp")?.value || "").toLowerCase() : "";
+      const list = state.stories.filter(s => !q || s.title.toLowerCase().includes(q));
+      v.innerHTML = (state.nav === "search" ? `<input id="qInp" placeholder="Search..." value="${q}" oninput="render()" />` : "") +
+        `<div class="grid-2">${list.map(s => `<div class="poster" onclick="openChat('${s.id}')">${s.title}</div>`).join("")}</div>`;
+    }
+
+    function addStory() {
+      const title = document.getElementById("stTitle").value.trim();
+      if (!title) return alert("Title daalo");
+      const meters = draftMeters
+        .filter(m => m.label.trim())
+        .map(m => ({
+          key: slugKey(m.key || m.label),
+          label: m.label.trim(),
+          emoji: (m.emoji || "✨").trim(),
+          value: Math.max(0, Math.min(100, Number(m.value || 0)))
+        }));
+      if (!meters.length) meters.push({ key: "love", label: "Love", emoji: "❤️", value: 0 });
+
+      state.stories.unshift({
+        id: "s_" + Date.now(),
+        title,
+        author: document.getElementById("stAuthor").value.trim() || "You",
+        greeting: document.getElementById("stGreeting").value.trim(),
+        charDef: document.getElementById("stCharDef").value.trim(),
+        meters
+      });
+      save();
+      state.nav = "home";
+      render();
+    }
+
+    function saveApi() { state.apiKey = document.getElementById("apiK").value.trim(); save(); alert("Saved"); }
+
+    function ensureChat(story) {
+      if (!state.chats[story.id]) {
+        const meterValues = {};
+        (story.meters || []).forEach(m => { meterValues[m.key] = m.value; });
+        state.chats[story.id] = {
+          meterValues,
+          messages: story.greeting ? [{ role: "ai", text: story.greeting, deltas: null, snapshot: { ...meterValues } }] : []
+        };
+      }
+      return state.chats[story.id];
+    }
+
+    function openChat(id) {
+      activeId = id;
+      const s = state.stories.find(x => x.id === id);
+      const chat = ensureChat(s);
+      document.getElementById("chatTitle").textContent = s.title;
+      drawMeters(s, chat);
+      drawMsgs(s, chat);
+      document.getElementById("chatModal").classList.add("open");
+    }
+
+    function drawMeters(story, chat) {
+      const strip = document.getElementById("metersStrip");
+      const meters = story.meters || [];
+      strip.innerHTML = meters.map(m => {
+        const val = chat.meterValues?.[m.key] ?? m.value ?? 0;
+        return `<span class="meter-chip">${m.emoji} ${m.label}: ${val}%</span>`;
+      }).join("");
+    }
+
+    function drawMsgs(story, chat) {
+      const meters = story.meters || [];
+      const box = document.getElementById("messages");
+      box.innerHTML = (chat.messages || []).map(m => {
+        if (m.role === "user") return `<div class="msg user">${m.text}</div>`;
+        let head = "";
+        if (m.deltas && m.snapshot) {
+          head = `<div class="delta-line">` + meters.map(mDef => {
+            const cur = m.snapshot[mDef.key] ?? 0;
+            const d = Number(m.deltas[mDef.key] || 0);
+            const sign = d >= 0 ? `(+${d})` : `(${d})`;
+            return `${mDef.emoji} ${mDef.label}: ${cur}% ${sign}`;
+          }).join(" • ") + `</div>`;
+        }
+        return `<div class="msg ai">${head}${m.text}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function send() {
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      if (!text || !activeId) return;
+      const s = state.stories.find(x => x.id === activeId);
+      const chat = ensureChat(s);
+      chat.messages.push({ role: "user", text });
+      inp.value = "";
+      drawMsgs(s, chat);
+
+      if (!state.apiKey) {
+        chat.messages.push({ role: "ai", text: "Store tab mein API key save karo." });
+        save(); drawMsgs(s, chat); return;
+      }
+
+      const meterKeys = (s.meters || []).map(m => `${m.key} (${m.label})`).join(", ");
+      const sysPrompt = [
+        "You are an interactive roleplay narrator.",
+        s.charDef ? `Character Definition:\n${s.charDef}` : "",
+        `Active Story Meters (0-100): ${meterKeys}.`,
+        `At the VERY end of your reply, output ONLY one JSON object on the last line with integer deltas for these meters, e.g. {"${(s.meters?.[0]?.key || "love")}":2,"${(s.meters?.[1]?.key || "hate")}":-1}.`
+      ].filter(Boolean).join("\n\n");
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": state.apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: chat.messages.slice(-10).map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }))
+          })
+        });
+        const data = await res.json();
+        let reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No reply.";
+        const deltas = {};
+        (s.meters || []).forEach(m => { deltas[m.key] = 0; });
+
+        const match = reply.match(/\{[\s\S]*?\}\s*$/);
+        if (match) {
+          try {
+            const parsed = JSON.parse(match[0]);
+            Object.keys(deltas).forEach(k => {
+              const d = Number(parsed[k] || 0);
+              deltas[k] = d;
+              chat.meterValues[k] = Math.max(0, Math.min(100, Number(chat.meterValues[k] || 0) + d));
+            });
+            reply = reply.replace(match[0], "").trim();
+          } catch(e) {}
+        }
+
+        chat.messages.push({ role: "ai", text: reply, deltas, snapshot: { ...chat.meterValues } });
+        state.streak += 1;
+        save();
+        drawMeters(s, chat);
+        drawMsgs(s, chat);
+      } catch (e) {
+        chat.messages.push({ role: "ai", text: "Error: " + e.message });
+        save(); drawMsgs(s, chat);
+      }
+    }
+
+    document.querySelectorAll("#topTabs .tab").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.nav = "home"; render(); });
+    document.querySelectorAll(".dock button").forEach(b => b.onclick = () => { state.nav = b.dataset.nav; render(); });
+    document.getElementById("closeChat").onclick = () => document.getElementById("chatModal").classList.remove("open");
+    document.getElementById("toggleDark").onclick = () => { state.light = !state.light; save(); render(); };
+    document.getElementById("resetChat").onclick = () => { delete state.chats[activeId]; save(); openChat(activeId); };
+    document.getElementById("sendBtn").onclick = send;
+    render();
+  </script>
+</body>
+</html>
